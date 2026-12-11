@@ -21,7 +21,7 @@ env:
 jobs:
   test:
     name: Shared Python lint and tests
-    uses: dwightmulcahy/repo-template/.github/workflows/reusable-python-ci.yml@9b4a8a6a8cd8110063c843cc0c5f6f157ba7791a
+    uses: dwightmulcahy/repo-template/.github/workflows/reusable-python-ci.yml@092386547608b1f1e27ab64395aabb040d25b960
     with:
       python-version: '3.14'
       install-command: pip install -r requirements-dev.txt
