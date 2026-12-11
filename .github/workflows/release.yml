@@ -105,7 +105,7 @@ jobs:
             type=raw,value=${{ needs.prepare.outputs.major }},enable=${{ needs.prepare.outputs.is_major }}
             type=raw,value=latest,enable=${{ needs.prepare.outputs.is_latest }}
       - name: Build and push
-        uses: dwightmulcahy/repo-template/.github/actions/docker-publish@9b4a8a6a8cd8110063c843cc0c5f6f157ba7791a
+        uses: dwightmulcahy/repo-template/.github/actions/docker-publish@092386547608b1f1e27ab64395aabb040d25b960
         with:
           context: .
           platforms: linux/amd64,linux/arm64
@@ -132,7 +132,7 @@ jobs:
           fetch-depth: 0
       - name: Generate standard stable release notes
         if: needs.prepare.outputs.prerelease != 'true'
-        uses: dwightmulcahy/repo-template/.github/actions/release-notes@9b4a8a6a8cd8110063c843cc0c5f6f157ba7791a
+        uses: dwightmulcahy/repo-template/.github/actions/release-notes@092386547608b1f1e27ab64395aabb040d25b960
         with:
           tag: ${{ needs.prepare.outputs.tag }}
           project-name: Logwatch
