@@ -1,5 +1,5 @@
 docker>=7.2.0,<8
-anthropic>=2.21.0
+anthropic>=2.25.0
 
 # Ensure Docker SDK uses the patched msgpack release.
 msgpack>=1.2.4
