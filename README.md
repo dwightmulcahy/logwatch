@@ -84,6 +84,7 @@ CI runs the same checks on every branch push and pull request, validates `compos
 | `APP_NAME` | `brewwatersolver` | Name in the subject, banner and Claude prompt |
 | `APP_DESC` | homebrew water-chemistry app | One-line description given to Claude |
 | `PROBE_IGNORE` | (none) | Regex of paths that look like probes but are legitimate, e.g. `^/admin$` |
+| `PROBE_BOT_MIN` | `3` | Probes from one IP in the window before all its requests count as bot traffic |
 | `HEALTH_PATH` | `/healthz` | Health-check path; its healthy hits are summarised, not listed |
 
 ### Schedule and delivery
