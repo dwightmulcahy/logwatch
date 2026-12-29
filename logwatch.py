@@ -49,6 +49,8 @@ APP = os.getenv("APP_NAME", "brewwatersolver")
 APP_DESC = os.getenv("APP_DESC", "a homebrew water-chemistry web app (JSON request logs)")
 # Paths that match PROBE_RE but are legitimate for this app, e.g. ^/admin$ (default matches nothing)
 PROBE_IGNORE = re.compile(os.getenv("PROBE_IGNORE", r"(?!)"))
+# An IP with this many probes in the window is a scanner: all its requests count as bot traffic
+PROBE_BOT_MIN = max(1, int(os.getenv("PROBE_BOT_MIN", "3")))
 
 HEALTH_PATH = os.getenv("HEALTH_PATH", "/healthz")
 HEALTH_SLOW_MS = float(os.getenv("HEALTH_SLOW_MS", "50"))
@@ -378,6 +380,7 @@ def digest(lines):
     probes, api_keys = [], set()
     traffic, user_agents = collections.Counter(), collections.Counter()
     class_ips = collections.defaultdict(set)
+    client_requests = collections.Counter()  # (client, class) -> requests
     client_class, spoofs = {}, []
     non_json = benign = ignored = 0
     ignored_ips = set()
@@ -436,6 +439,7 @@ def digest(lines):
             cls = "bot"  # browser UA but probing for secrets/CMS paths
         traffic[cls] += 1
         class_ips[cls].add(client)
+        client_requests[client, cls] += 1
         client_class[client] = cls
         if ua:
             user_agents[ua[:120]] += 1
@@ -449,6 +453,19 @@ def digest(lines):
         if path != HEALTH_PATH and ms >= SLOW_REQUEST_MS:
             slow.append((path, ms))
         kept.append(line)
+
+    # Scanners also hit ordinary paths with a browser UA; move those requests out of user/unknown.
+    for ip, hits in probe_ips.items():
+        if hits < PROBE_BOT_MIN:
+            continue
+        for cls in ("user", "unknown"):
+            if (moved := client_requests[ip, cls]):
+                traffic[cls] -= moved
+                traffic["bot"] += moved
+                class_ips[cls].discard(ip)
+                class_ips["bot"].add(ip)
+        if client_class[ip] in ("user", "unknown"):
+            client_class[ip] = "bot"
 
     hc_times.sort()
     gaps = [
